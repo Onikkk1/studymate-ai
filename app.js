@@ -40,7 +40,7 @@ const defaultState = {
   ],
   weeklyHours: [2.5, 3.0, 4.0, 3.5, 4.5, 2.0, 3.5],
   chatHistory: [
-    { sender: 'bot', text: 'Hi Onik! I am StudyMate AI Tutor. Ask me any concept, study strategy, or syllabus doubt — or generate a personalised timetable anytime.' }
+    { sender: 'bot', text: 'Hi there! I am StudyMate AI Tutor. Ask me any concept, study strategy, or syllabus doubt — or generate a personalised timetable anytime.' }
   ],
   syncLogs: [
     { time: '2026-11-27 21:40', action: 'Study Timetable Generated & Saved', status: 'Synced locally' },
