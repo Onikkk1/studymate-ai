@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyMate AI – Personalised Student Study Planner</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">SM</div>
+        <div>
+          <h1>StudyMate AI</h1>
+          <span>Personalised Study Planner</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" data-tab="dashboard">
+          <span class="nav-icon">📊</span> Performance Dashboard
+        </button>
+        <button class="nav-item" data-tab="timetable">
+          <span class="nav-icon">📅</span> AI Timetable Generator
+        </button>
+        <button class="nav-item" data-tab="tasks">
+          <span class="nav-icon">✅</span> Tasks & Deadlines
+        </button>
+        <button class="nav-item" data-tab="progress">
+          <span class="nav-icon">📈</span> Study Progress Tracker
+        </button>
+        <button class="nav-item" data-tab="quiz">
+          <span class="nav-icon">🧠</span> AI Quiz Generator
+        </button>
+        <button class="nav-item" data-tab="chatbot">
+          <span class="nav-icon">🤖</span> AI Study Chatbot
+        </button>
+        <button class="nav-item" data-tab="automation">
+          <span class="nav-icon">⚡</span> Zapier & Settings
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="ai-status-pill" id="aiStatusPill">
+          <span class="dot online"></span>
+          <span id="aiModeLabel">Smart AI Engine Active</span>
+        </div>
+        <div class="team-badge">JECRC DDAL Project • B.Tech CSE</div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h2 id="pageTitle">Performance Dashboard</h2>
+          <p id="pageSubtitle">Track your study hours, exam readiness, and AI-powered schedule</p>
+        </div>
+        <div class="topbar-actions">
+          <div class="timer-chip" id="miniTimer">
+            <span>⏱️ Focus Timer:</span>
+            <strong id="timerDisplay">25:00</strong>
+            <button class="btn btn-sm btn-primary" id="timerToggleBtn">Start</button>
+            <button class="btn btn-sm btn-outline" id="timerResetBtn">Reset</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- TAB 1: PERFORMANCE DASHBOARD -->
+      <section class="tab-panel active" id="tab-dashboard">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Syllabus Completed</div>
+            <div class="stat-value" id="statSyllabus">0%</div>
+            <div class="stat-sub">Across active subjects</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Pending Tasks</div>
+            <div class="stat-value" id="statTasks">0</div>
+            <div class="stat-sub" id="statNextExam">Next exam: --</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Quiz Accuracy</div>
+            <div class="stat-value" id="statQuizAvg">0%</div>
+            <div class="stat-sub" id="statQuizCount">0 quizzes taken</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Study Hours Logged</div>
+            <div class="stat-value" id="statHours">0.0 hrs</div>
+            <div class="stat-sub">This week</div>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="card">
+            <div class="card-header">
+              <h3>Weekly Study Hours</h3>
+              <span class="badge">Target: 4 hrs/day</span>
+            </div>
+            <canvas id="hoursChart" width="520" height="230"></canvas>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Subject Mastery & Readiness</h3>
+              <span class="badge badge-green">Live</span>
+            </div>
+            <div id="dashboardSubjectBars" class="subject-bars"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Today's AI Recommended Focus</h3>
+            <button class="btn btn-sm btn-primary" onclick="switchTab('timetable')">Open Full Timetable →</button>
+          </div>
+          <div id="dashboardTodayPlan" class="today-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: AI TIMETABLE GENERATOR -->
+      <section class="tab-panel" id="tab-timetable">
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header">
+              <h3>Enter Syllabus & Exam Details</h3>
+              <span class="badge">AI Planner</span>
+            </div>
+            <form id="timetableForm" class="form-stack">
+              <div class="form-group">
+                <label>Subject Name</label>
+                <input type="text" id="subjName" placeholder="e.g., Data Structures / DDAL / Engineering Math" required />
+              </div>
+              <div class="form-group">
+                <label>Syllabus Topics (comma separated)</label>
+                <textarea id="subjTopics" rows="2" placeholder="e.g., Arrays, Linked Lists, Stacks, Queues, Trees" required></textarea>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Exam Date</label>
+                  <input type="date" id="subjExamDate" required />
+                </div>
+                <div class="form-group">
+                  <label>Priority</label>
+                  <select id="subjPriority">
+                    <option value="High">High (Tough / Soon)</option>
+                    <option value="Medium" selected>Medium</option>
+                    <option value="Low">Low (Revision)</option>
+                  </select>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-outline">+ Add Subject to Syllabus</button>
+            </form>
+
+            <div class="divider"></div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Daily Study Hours Available</label>
+                <input type="number" id="dailyHours" min="1" max="14" value="4" />
+              </div>
+              <div class="form-group">
+                <label>Preferred Start Time</label>
+                <input type="time" id="startTime" value="17:00" />
+              </div>
+            </div>
+            <button class="btn btn-primary btn-full" id="generateTimetableBtn">✨ Generate Personalised AI Timetable</button>
+
+            <h4 class="subhead">Added Subjects (<span id="subjectCount">0</span>)</h4>
+            <div id="subjectList" class="chip-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Personalised AI Study Timetable</h3>
+              <button class="btn btn-sm btn-outline" id="exportTimetableBtn">Export / Sync</button>
+            </div>
+            <div id="timetableOutput" class="timetable-output">
+              <p class="muted">Add subjects and click "Generate Personalised AI Timetable" to build your schedule.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: TASK & DEADLINE MANAGER -->
+      <section class="tab-panel" id="tab-tasks">
+        <div class="card">
+          <div class="card-header">
+            <h3>Add Study Task or Exam Deadline</h3>
+          </div>
+          <form id="taskForm" class="inline-form">
+            <input type="text" id="taskTitle" placeholder="Task description (e.g., Complete Linked List Practice Sheet)" required />
+            <input type="text" id="taskSubject" placeholder="Subject" required />
+            <input type="date" id="taskDue" required />
+            <select id="taskPriority">
+              <option value="High">High</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="Low">Low</option>
+            </select>
+            <button type="submit" class="btn btn-primary">Add Task</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Active Tasks & Deadlines</h3>
+            <div class="filter-pills">
+              <button class="pill active" data-filter="all">All</button>
+              <button class="pill" data-filter="pending">Pending</button>
+              <button class="pill" data-filter="completed">Completed</button>
+            </div>
+          </div>
+          <div id="taskList" class="task-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: STUDY PROGRESS TRACKER -->
+      <section class="tab-panel" id="tab-progress">
+        <div class="card">
+          <div class="card-header">
+            <h3>Syllabus Topic Completion Tracker</h3>
+            <span class="badge badge-green" id="overallProgressBadge">0% Overall</span>
+          </div>
+          <p class="muted">Check off topics as you finish studying them. Your Performance Dashboard updates automatically.</p>
+          <div id="progressContainer" class="progress-grid"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: AI QUIZ GENERATOR -->
+      <section class="tab-panel" id="tab-quiz">
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header">
+              <h3>Generate Practice Quiz</h3>
+              <span class="badge">AI Quiz Engine</span>
+            </div>
+            <div class="form-stack">
+              <div class="form-group">
+                <label>Topic / Subject</label>
+                <input type="text" id="quizTopic" value="Artificial Intelligence & Prompt Engineering" />
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Difficulty</label>
+                  <select id="quizDifficulty">
+                    <option value="Easy">Easy</option>
+                    <option value="Medium" selected>Medium</option>
+                    <option value="Hard">Hard</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Questions</label>
+                  <select id="quizCount">
+                    <option value="3">3 MCQs</option>
+                    <option value="5" selected>5 MCQs</option>
+                  </select>
+                </div>
+              </div>
+              <button class="btn btn-primary btn-full" id="generateQuizBtn">🧠 Generate AI Quiz</button>
+            </div>
+
+            <div class="divider"></div>
+            <h4>Recent Quiz Scores</h4>
+            <div id="quizHistoryList" class="history-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Interactive Quiz</h3>
+              <span class="badge" id="quizScoreBadge">Ready</span>
+            </div>
+            <div id="quizContainer">
+              <p class="muted">Select a topic and click "Generate AI Quiz" to test your knowledge.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: AI STUDY CHATBOT -->
+      <section class="tab-panel" id="tab-chatbot">
+        <div class="card chat-card">
+          <div class="card-header">
+            <h3>StudyMate AI Tutor Chatbot</h3>
+            <span class="badge badge-green" id="chatEngineBadge">Gemini + Smart Tutor</span>
+          </div>
+          <div class="quick-prompts">
+            <button class="chip-btn" onclick="sendQuickPrompt('Explain Binary Search vs Linear Search with an example')">Binary vs Linear Search</button>
+            <button class="chip-btn" onclick="sendQuickPrompt('Give me 5 exam revision tips for my upcoming semester exams')">Exam Revision Tips</button>
+            <button class="chip-btn" onclick="sendQuickPrompt('Explain how Zapier Trigger and Action work')">Explain Zapier Workflow</button>
+            <button class="chip-btn" onclick="sendQuickPrompt('Create a 3-point summary of Machine Learning vs Deep Learning')">ML vs Deep Learning</button>
+          </div>
+          <div id="chatMessages" class="chat-messages"></div>
+          <form id="chatForm" class="chat-input-row">
+            <input type="text" id="chatInput" placeholder="Ask any study doubt, concept explanation, or exam strategy..." required />
+            <button type="submit" class="btn btn-primary">Send</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB 7: ZAPIER AUTOMATION & SETTINGS -->
+      <section class="tab-panel" id="tab-automation">
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header">
+              <h3>Gemini API & Zapier Webhook Configuration</h3>
+            </div>
+            <div class="form-stack">
+              <div class="form-group">
+                <label>Google Gemini API Key (Optional – enables live LLM responses)</label>
+                <input type="password" id="geminiApiKey" placeholder="Paste AIza... key from aistudio.google.com" />
+                <small class="muted">Stored locally in your browser only. Without a key, StudyMate's built-in smart engine runs automatically.</small>
+              </div>
+              <div class="form-group">
+                <label>Zapier Webhook URL (Optional – auto-syncs to Google Sheets / Gmail)</label>
+                <input type="url" id="zapierWebhookUrl" placeholder="https://hooks.zapier.com/hooks/catch/..." />
+                <small class="muted">Every new timetable, completed task, or quiz score triggers this Zapier workflow.</small>
+              </div>
+              <div class="form-row">
+                <button class="btn btn-primary" id="saveSettingsBtn">Save Configuration</button>
+                <button class="btn btn-outline" id="testWebhookBtn">Test Zapier Sync</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Automation & Sync Activity Log</h3>
+              <span class="badge">Zapier + Google Sheets</span>
+            </div>
+            <div id="syncLogList" class="history-list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
