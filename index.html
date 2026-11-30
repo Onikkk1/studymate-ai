@@ -59,6 +59,7 @@
           <p id="pageSubtitle">Track your study hours, exam readiness, and AI-powered schedule</p>
         </div>
         <div class="topbar-actions">
+          <button class="btn btn-sm btn-outline" id="themeToggleBtn" title="Switch Light/Dark Mode">🌙 Dark Mode</button>
           <div class="timer-chip" id="miniTimer">
             <span>⏱️ Focus Timer:</span>
             <strong id="timerDisplay">25:00</strong>
@@ -71,23 +72,23 @@
       <!-- TAB 1: PERFORMANCE DASHBOARD -->
       <section class="tab-panel active" id="tab-dashboard">
         <div class="stats-grid">
-          <div class="stat-card">
-            <div class="stat-label">Syllabus Completed</div>
+          <div class="stat-card accent-indigo">
+            <div class="stat-top"><span class="stat-label">Syllabus Completed</span><span>📚</span></div>
             <div class="stat-value" id="statSyllabus">0%</div>
             <div class="stat-sub">Across active subjects</div>
           </div>
-          <div class="stat-card">
-            <div class="stat-label">Pending Tasks</div>
+          <div class="stat-card accent-amber">
+            <div class="stat-top"><span class="stat-label">Pending Tasks</span><span>⏰</span></div>
             <div class="stat-value" id="statTasks">0</div>
             <div class="stat-sub" id="statNextExam">Next exam: --</div>
           </div>
-          <div class="stat-card">
-            <div class="stat-label">Quiz Accuracy</div>
+          <div class="stat-card accent-emerald">
+            <div class="stat-top"><span class="stat-label">Quiz Accuracy</span><span>🎯</span></div>
             <div class="stat-value" id="statQuizAvg">0%</div>
             <div class="stat-sub" id="statQuizCount">0 quizzes taken</div>
           </div>
-          <div class="stat-card">
-            <div class="stat-label">Study Hours Logged</div>
+          <div class="stat-card accent-cyan">
+            <div class="stat-top"><span class="stat-label">Study Hours Logged</span><span>⏱️</span></div>
             <div class="stat-value" id="statHours">0.0 hrs</div>
             <div class="stat-sub">This week</div>
           </div>
@@ -174,7 +175,11 @@
           <div class="card">
             <div class="card-header">
               <h3>Personalised AI Study Timetable</h3>
-              <button class="btn btn-sm btn-outline" id="exportTimetableBtn">Export / Sync</button>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="btn btn-sm btn-outline" id="toggleScheduleViewBtn">Grid View</button>
+                <button class="btn btn-sm btn-outline" id="downloadTimetableBtn">Download</button>
+                <button class="btn btn-sm btn-primary" id="exportTimetableBtn">Sync Zapier</button>
+              </div>
             </div>
             <div id="timetableOutput" class="timetable-output">
               <p class="muted">Add subjects and click "Generate Personalised AI Timetable" to build your schedule.</p>
@@ -289,6 +294,7 @@
             <button class="chip-btn" onclick="sendQuickPrompt('Give me 5 exam revision tips for my upcoming semester exams')">Exam Revision Tips</button>
             <button class="chip-btn" onclick="sendQuickPrompt('Explain how Zapier Trigger and Action work')">Explain Zapier Workflow</button>
             <button class="chip-btn" onclick="sendQuickPrompt('Create a 3-point summary of Machine Learning vs Deep Learning')">ML vs Deep Learning</button>
+            <button class="chip-btn" onclick="sendQuickPrompt('Explain Prompt Engineering Role Context Task Format Constraints')">Prompt Framework</button>
           </div>
           <div id="chatMessages" class="chat-messages"></div>
           <form id="chatForm" class="chat-input-row">
@@ -334,6 +340,9 @@
       </section>
     </main>
   </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container"></div>
 
   <script src="app.js"></script>
 </body>

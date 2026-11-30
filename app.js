@@ -55,6 +55,32 @@ let taskFilter = 'all';
 let timerSeconds = 25 * 60;
 let timerInterval = null;
 let currentQuiz = [];
+let scheduleGridMode = false;
+
+function showToast(msg) {
+  const cont = document.getElementById('toastContainer');
+  if (!cont) return;
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  cont.appendChild(el);
+  setTimeout(() => el.remove(), 3200);
+}
+
+// Theme toggle
+const themeBtn = document.getElementById('themeToggleBtn');
+if (localStorage.getItem('studymate_theme') === 'dark') {
+  document.body.classList.add('dark');
+  if (themeBtn) themeBtn.textContent = '☀️ Light Mode';
+}
+if (themeBtn) {
+  themeBtn.addEventListener('click', () => {
+    const isDark = document.body.classList.toggle('dark');
+    themeBtn.textContent = isDark ? '☀️ Light Mode' : '🌙 Dark Mode';
+    localStorage.setItem('studymate_theme', isDark ? 'dark' : 'light');
+    drawWeeklyChart();
+  });
+}
 
 function loadState() {
   try {
@@ -120,7 +146,7 @@ document.getElementById('timerToggleBtn').addEventListener('click', () => {
         state.weeklyHours[6] = Number((state.weeklyHours[6] + 0.42).toFixed(1));
         saveState();
         renderDashboard();
-        alert('Focus session complete! 25 minutes logged to your dashboard.');
+        showToast('✓ Focus session complete! 25 minutes logged.');
       }
     }, 1000);
   }
@@ -265,9 +291,11 @@ document.getElementById('timetableForm').addEventListener('submit', e => {
 function renderTimetable() {
   const out = document.getElementById('timetableOutput');
   if (!state.timetable.length) {
+    out.className = 'timetable-output';
     out.innerHTML = '<p class="muted">Add subjects and click "Generate Personalised AI Timetable" to build your schedule.</p>';
     return;
   }
+  out.className = scheduleGridMode ? 'timetable-output timetable-grid-view' : 'timetable-output';
   out.innerHTML = state.timetable.map(d => `
     <div class="day-block">
       <div class="day-header">
@@ -308,7 +336,26 @@ document.getElementById('generateTimetableBtn').addEventListener('click', async 
 
 document.getElementById('exportTimetableBtn').addEventListener('click', async () => {
   await triggerZapier('Timetable Exported to Google Sheets', { days: state.timetable.length });
-  alert('Timetable synced to Activity Log (and Zapier Webhook if configured)!');
+  showToast('✓ Timetable synced to Activity Log & Zapier!');
+});
+
+document.getElementById('toggleScheduleViewBtn').addEventListener('click', () => {
+  scheduleGridMode = !scheduleGridMode;
+  document.getElementById('toggleScheduleViewBtn').textContent = scheduleGridMode ? 'List View' : 'Grid View';
+  renderTimetable();
+});
+
+document.getElementById('downloadTimetableBtn').addEventListener('click', () => {
+  if (!state.timetable.length) { showToast('Generate a timetable first!'); return; }
+  const lines = state.timetable.map(d =>
+    `${d.day}\n` + d.slots.map(s => `  [${s.time}] ${s.subject} - ${s.topic} (${s.focus})`).join('\n')
+  ).join('\n\n');
+  const blob = new Blob([`StudyMate AI - Personalised Timetable\n\n${lines}`], { type: 'text/plain' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'StudyMate_AI_Timetable.txt';
+  a.click();
+  showToast('✓ Timetable downloaded!');
 });
 
 // ── Tasks & Deadlines ──
@@ -528,6 +575,9 @@ function smartTutorFallback(q) {
   if (lower.includes('ml') || lower.includes('deep learning')) {
     return '1. Artificial Intelligence: Broad goal of making smart machines.\n2. Machine Learning: Algorithms that learn patterns from data.\n3. Deep Learning: Multi-layered neural networks ideal for images, speech, and text.';
   }
+  if (lower.includes('prompt') || lower.includes('framework')) {
+    return 'Structured Prompt Engineering Framework:\n• Role: Who the AI acts as (e.g., B.Tech Tutor)\n• Context: Background info & syllabus\n• Task: Exact action required\n• Format: Table, bullets, or schedule\n• Constraints: Word limit, difficulty, or tone.';
+  }
   if (lower.includes('tip') || lower.includes('exam') || lower.includes('revision')) {
     return 'Top 5 Exam Revision Tips:\n1. Use 25-min Pomodoro focus blocks (built into StudyMate!).\n2. Prioritise High-weight topics with earliest exam dates.\n3. Practice active recall using the AI Quiz Generator.\n4. Review weak topics before sleep.\n5. Keep your last day strictly for formula & summary sheets.';
   }
@@ -633,12 +683,12 @@ function drawWeeklyChart() {
     ctx.fillStyle = '#4f46e5';
     ctx.fillRect(x, y, barW, h);
 
-    ctx.fillStyle = '#111827';
-    ctx.font = '11px Inter, sans-serif';
+    ctx.fillStyle = document.body.classList.contains('dark') ? '#f1f5f9' : '#111827';
+    ctx.font = '11px Segoe UI, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(`${val}h`, x + barW / 2, y - 6);
 
-    ctx.fillStyle = '#6b7280';
+    ctx.fillStyle = document.body.classList.contains('dark') ? '#94a3b8' : '#64748b';
     ctx.fillText(labels[i], x + barW / 2, baseY + 18);
   });
 }
@@ -658,12 +708,12 @@ document.getElementById('saveSettingsBtn').addEventListener('click', () => {
   state.zapierWebhookUrl = document.getElementById('zapierWebhookUrl').value.trim();
   saveState();
   document.getElementById('aiModeLabel').textContent = state.geminiApiKey ? 'Gemini AI + Smart Engine' : 'Smart AI Engine Active';
-  alert('Configuration saved locally!');
+  showToast('✓ Configuration saved locally!');
 });
 
 document.getElementById('testWebhookBtn').addEventListener('click', async () => {
-  await triggerZapier('Manual Test Ping from StudyMate AI', { student: 'Onik Bagherwal' });
-  alert('Test automation event logged & sent!');
+  await triggerZapier('Manual Test Ping from StudyMate AI', { student: 'Team StudyMate AI' });
+  showToast('✓ Test automation event logged & sent!');
 });
 
 // ── Init ──
