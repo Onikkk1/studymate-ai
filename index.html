@@ -371,7 +371,10 @@
         <div class="card chat-card">
           <div class="card-header">
             <h3>StudyMate AI Tutor Chatbot</h3>
-            <span class="badge badge-green" id="chatEngineBadge">Gemini + Smart Tutor</span>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span class="badge badge-green" id="chatEngineBadge">Gemini + Smart Tutor</span>
+              <button class="btn btn-sm btn-outline" id="clearChatBtn" type="button">Clear Chat</button>
+            </div>
           </div>
           <div class="quick-prompts">
             <button class="chip-btn" onclick="sendQuickPrompt('Explain Binary Search vs Linear Search with an example')">Binary vs Linear Search</button>

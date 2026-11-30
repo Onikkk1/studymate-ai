@@ -163,13 +163,16 @@ document.getElementById('timerResetBtn').addEventListener('click', () => {
 // ── Gemini API Helper (with Smart Built-in Fallback) ──
 async function callGemini(prompt) {
   if (!state.geminiApiKey) return null;
-  const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+  const models = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
   for (const model of models) {
     try {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(state.geminiApiKey)}`;
       const res = await fetch(url, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': state.geminiApiKey
+        },
         body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
       });
       if (!res.ok) continue;
@@ -650,6 +653,18 @@ window.sendQuickPrompt = function(text) {
   document.getElementById('chatInput').value = text;
   document.getElementById('chatForm').dispatchEvent(new Event('submit'));
 };
+
+const clearChatBtn = document.getElementById('clearChatBtn');
+if (clearChatBtn) {
+  clearChatBtn.addEventListener('click', () => {
+    state.chatHistory = [
+      { sender: 'bot', text: 'Hi there! I am StudyMate AI Tutor. Ask me any concept, study strategy, or syllabus doubt — or generate a personalised timetable anytime.' }
+    ];
+    saveState();
+    renderChat();
+    showToast('✓ Chat cleared!');
+  });
+}
 
 document.getElementById('chatForm').addEventListener('submit', async e => {
   e.preventDefault();
