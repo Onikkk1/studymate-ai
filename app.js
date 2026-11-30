@@ -163,19 +163,22 @@ document.getElementById('timerResetBtn').addEventListener('click', () => {
 // ── Gemini API Helper (with Smart Built-in Fallback) ──
 async function callGemini(prompt) {
   if (!state.geminiApiKey) return null;
-  try {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(state.geminiApiKey)}`;
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-    });
-    if (!res.ok) return null;
-    const data = await res.json();
-    return data?.candidates?.[0]?.content?.parts?.[0]?.text || null;
-  } catch {
-    return null;
+  const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+  for (const model of models) {
+    try {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(state.geminiApiKey)}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+      });
+      if (!res.ok) continue;
+      const data = await res.json();
+      const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (txt) return txt;
+    } catch { /* try next model */ }
   }
+  return null;
 }
 
 async function triggerZapier(eventName, payload) {
@@ -612,6 +615,21 @@ function smartTutorFallback(q) {
   }
   if (lower.includes('ml') || lower.includes('deep learning')) {
     return '1. Artificial Intelligence: Broad goal of making smart machines.\n2. Machine Learning: Algorithms that learn patterns from data.\n3. Deep Learning: Multi-layered neural networks ideal for images, speech, and text.';
+  }
+  if (lower.includes('int') && lower.includes('float')) {
+    return 'Difference between int and float:\n• int: Stores whole numbers without decimals (e.g., 5, -12, 100). Usually 4 bytes, exact arithmetic.\n• float: Stores decimal / fractional numbers (e.g., 3.14, -0.5). Uses IEEE 754 floating-point format (~6–7 digits precision).';
+  }
+  if (lower.includes('stack') && lower.includes('queue')) {
+    return 'Stack vs Queue:\n• Stack: LIFO (Last In, First Out) — push/pop from one end (like a stack of plates).\n• Queue: FIFO (First In, First Out) — enqueue at rear, dequeue from front (like a ticket line).';
+  }
+  if (lower.includes('array') && lower.includes('linked')) {
+    return 'Array vs Linked List:\n• Array: Contiguous memory, fixed size, O(1) random access by index.\n• Linked List: Dynamic size using nodes + pointers, O(1) insertion/deletion at head, O(n) access.';
+  }
+  if (lower.includes('pointer')) {
+    return 'A pointer is a variable that stores the memory address of another variable (e.g., int *p = &x;). It enables dynamic memory allocation, call-by-reference, and linked data structures.';
+  }
+  if (lower.includes('trig')) {
+    return 'Trigonometry Basics:\n• sin²θ + cos²θ = 1\n• tan(θ) = sin(θ) / cos(θ)\n• sin(30°)=1/2, cos(30°)=√3/2, tan(45°)=1.';
   }
   if (lower.includes('prompt') || lower.includes('framework')) {
     return 'Structured Prompt Engineering Framework:\n• Role: Who the AI acts as (e.g., B.Tech Tutor)\n• Context: Background info & syllabus\n• Task: Exact action required\n• Format: Table, bullets, or schedule\n• Constraints: Word limit, difficulty, or tone.';
