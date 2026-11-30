@@ -164,24 +164,42 @@ document.getElementById('timerResetBtn').addEventListener('click', () => {
 async function callGemini(prompt) {
   if (!state.geminiApiKey) return null;
   const models = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
+  let lastErr = '';
   for (const model of models) {
     try {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(state.geminiApiKey)}`;
       const res = await fetch(url, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-goog-api-key': state.geminiApiKey
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
       });
-      if (!res.ok) continue;
+      if (!res.ok) {
+        const errJson = await res.json().catch(() => ({}));
+        lastErr = `${res.status}: ${errJson?.error?.message || res.statusText}`;
+        continue;
+      }
       const data = await res.json();
       const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
       if (txt) return txt;
-    } catch { /* try next model */ }
+    } catch (e) {
+      lastErr = e.message;
+    }
   }
+  if (lastErr) showToast(`⚠️ Gemini API: ${lastErr.slice(0, 80)}`);
   return null;
+}
+
+// Free no-key Live AI fallback (works for ANY question when Gemini key is absent/unavailable)
+async function callFreeLiveAI(prompt) {
+  try {
+    const url = `https://text.pollinations.ai/${encodeURIComponent(prompt)}?model=openai`;
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    const txt = (await res.text()).trim();
+    return txt && txt.length > 5 ? txt : null;
+  } catch {
+    return null;
+  }
 }
 
 async function triggerZapier(eventName, payload) {
@@ -543,7 +561,10 @@ document.getElementById('generateQuizBtn').addEventListener('click', async () =>
   btn.disabled = true;
 
   let questions = null;
-  const aiText = await callGemini(`Create ${count} multiple choice questions on "${topic}" at ${diff} difficulty. Return ONLY valid JSON array of objects: [{"q":"...","opts":["A","B","C","D"],"ans":0,"exp":"..."}]`);
+  let aiText = await callGemini(`Create ${count} multiple choice questions on "${topic}" at ${diff} difficulty. Return ONLY valid JSON array of objects: [{"q":"...","opts":["A","B","C","D"],"ans":0,"exp":"..."}]`);
+  if (!aiText) {
+    aiText = await callFreeLiveAI(`Create ${count} multiple choice questions on "${topic}" (${diff} level). Return ONLY valid JSON array: [{"q":"...","opts":["A","B","C","D"],"ans":0,"exp":"..."}]`);
+  }
   if (aiText) {
     try {
       const cleaned = aiText.replace(/```json|```/g, '').trim();
@@ -616,8 +637,8 @@ function smartTutorFallback(q) {
   if (lower.includes('zapier')) {
     return 'Zapier connects apps using a Trigger → Action workflow:\n1. Trigger: Event that starts the Zap (e.g., New Row in Google Sheets).\n2. Action: Task executed automatically (e.g., Send Confirmation Email via Gmail).';
   }
-  if (lower.includes('ml') || lower.includes('deep learning')) {
-    return '1. Artificial Intelligence: Broad goal of making smart machines.\n2. Machine Learning: Algorithms that learn patterns from data.\n3. Deep Learning: Multi-layered neural networks ideal for images, speech, and text.';
+  if (lower.includes('ml') || lower.includes('machine learning') || lower.includes('deep learning') || lower.includes('artificial intelligence')) {
+    return 'Artificial Intelligence vs Machine Learning vs Deep Learning:\n1. Artificial Intelligence (AI): Broad field of building smart systems that mimic human intelligence.\n2. Machine Learning (ML): Subset of AI where algorithms learn patterns from data without explicit hard-coding.\n3. Deep Learning (DL): Subset of ML using multi-layered neural networks for images, speech, and text.';
   }
   if (lower.includes('int') && lower.includes('float')) {
     return 'Difference between int and float:\n• int: Stores whole numbers without decimals (e.g., 5, -12, 100). Usually 4 bytes, exact arithmetic.\n• float: Stores decimal / fractional numbers (e.g., 3.14, -0.5). Uses IEEE 754 floating-point format (~6–7 digits precision).';
@@ -675,7 +696,10 @@ document.getElementById('chatForm').addEventListener('submit', async e => {
   state.chatHistory.push({ sender: 'user', text: q });
   renderChat();
 
-  const aiReply = await callGemini(`You are StudyMate AI, a helpful B.Tech study tutor. Give a clear, concise answer to: ${q}`);
+  let aiReply = await callGemini(`You are StudyMate AI, a helpful B.Tech study tutor. Give a clear, concise answer to: ${q}`);
+  if (!aiReply) {
+    aiReply = await callFreeLiveAI(`You are StudyMate AI, a concise student study tutor. Answer clearly in 3-5 short sentences: ${q}`);
+  }
   state.chatHistory.push({ sender: 'bot', text: aiReply || smartTutorFallback(q) });
   saveState();
   renderChat();
