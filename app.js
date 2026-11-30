@@ -202,6 +202,30 @@ async function callFreeLiveAI(prompt) {
   }
 }
 
+// Reliable CORS-free Wikipedia Knowledge Fallback for any academic/factual topic
+async function callWikipediaFallback(query) {
+  try {
+    const clean = query
+      .replace(/^(what is|what are|who is|explain|define|tell me about|meaning of|the meaning of)\s+/i, '')
+      .replace(/[?!.]+$/g, '')
+      .trim();
+    if (!clean) return null;
+    const searchUrl = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(clean)}&utf8=&format=json&origin=*`;
+    const sRes = await fetch(searchUrl);
+    if (!sRes.ok) return null;
+    const sData = await sRes.json();
+    const title = sData?.query?.search?.[0]?.title;
+    if (!title) return null;
+    const sumUrl = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/ /g, '_'))}`;
+    const sumRes = await fetch(sumUrl);
+    if (!sumRes.ok) return null;
+    const sumData = await sumRes.json();
+    return sumData?.extract ? `${sumData.title}: ${sumData.extract}` : null;
+  } catch {
+    return null;
+  }
+}
+
 async function triggerZapier(eventName, payload) {
   const entry = {
     time: new Date().toLocaleString(),
@@ -699,6 +723,9 @@ document.getElementById('chatForm').addEventListener('submit', async e => {
   let aiReply = await callGemini(`You are StudyMate AI, a helpful B.Tech study tutor. Give a clear, concise answer to: ${q}`);
   if (!aiReply) {
     aiReply = await callFreeLiveAI(`You are StudyMate AI, a concise student study tutor. Answer clearly in 3-5 short sentences: ${q}`);
+  }
+  if (!aiReply) {
+    aiReply = await callWikipediaFallback(q);
   }
   state.chatHistory.push({ sender: 'bot', text: aiReply || smartTutorFallback(q) });
   saveState();
