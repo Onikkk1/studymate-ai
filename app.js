@@ -160,11 +160,37 @@ document.getElementById('timerResetBtn').addEventListener('click', () => {
   updateTimerDisplay();
 });
 
-// ── Gemini API Helper (with Smart Built-in Fallback) ──
+// ── Gemini API Helper (Auto-discovers available model + Smart Fallback) ──
+let cachedGeminiModel = null;
+
+async function resolveGeminiModel() {
+  if (cachedGeminiModel) return cachedGeminiModel;
+  try {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(state.geminiApiKey)}`);
+    if (!res.ok) return null;
+    const data = await res.json();
+    const valid = (data.models || []).filter(m =>
+      Array.isArray(m.supportedGenerationMethods) &&
+      m.supportedGenerationMethods.includes('generateContent')
+    );
+    const preferred =
+      valid.find(m => m.name.includes('flash')) ||
+      valid.find(m => m.name.includes('gemini')) ||
+      valid[0];
+    if (preferred) {
+      cachedGeminiModel = preferred.name.replace(/^models\//, '');
+      return cachedGeminiModel;
+    }
+  } catch { /* ignore */ }
+  return null;
+}
+
 async function callGemini(prompt) {
   if (!state.geminiApiKey) return null;
-  const models = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
-  let lastErr = '';
+  const discovered = await resolveGeminiModel();
+  const models = discovered
+    ? [discovered]
+    : ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.0-flash-lite'];
   for (const model of models) {
     try {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(state.geminiApiKey)}`;
@@ -173,19 +199,12 @@ async function callGemini(prompt) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
       });
-      if (!res.ok) {
-        const errJson = await res.json().catch(() => ({}));
-        lastErr = `${res.status}: ${errJson?.error?.message || res.statusText}`;
-        continue;
-      }
+      if (!res.ok) continue;
       const data = await res.json();
       const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
       if (txt) return txt;
-    } catch (e) {
-      lastErr = e.message;
-    }
+    } catch { /* try next model */ }
   }
-  if (lastErr) showToast(`⚠️ Gemini API: ${lastErr.slice(0, 80)}`);
   return null;
 }
 
