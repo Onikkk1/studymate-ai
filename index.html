@@ -7,6 +7,58 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <!-- Animated Landing / Welcome Interface -->
+  <div id="landingScreen" class="landing-screen">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <div class="landing-content">
+      <div class="landing-pill">✨ JECRC University • DDAL AI-Powered Project</div>
+      <h1 class="landing-title">Meet <span>StudyMate AI</span></h1>
+      <p class="landing-sub">Your Personalised Student Study Planner — Built with AI Scheduling, Live Quizzes, 24/7 AI Tutor &amp; Zapier Automation.</p>
+
+      <div class="landing-actions">
+        <button class="btn-launch" id="launchAppBtn">🚀 Launch StudyMate AI →</button>
+      </div>
+
+      <div class="landing-features">
+        <div class="lf-card" style="--d:0.1s" onclick="enterApp('timetable')">
+          <span class="lf-icon">📅</span>
+          <h3>AI Timetable</h3>
+          <p>Priority scheduling from syllabus &amp; exam dates</p>
+        </div>
+        <div class="lf-card" style="--d:0.2s" onclick="enterApp('dashboard')">
+          <span class="lf-icon">📊</span>
+          <h3>Live Analytics</h3>
+          <p>Weekly study hours &amp; readiness dashboard</p>
+        </div>
+        <div class="lf-card" style="--d:0.3s" onclick="enterApp('quiz')">
+          <span class="lf-icon">🧠</span>
+          <h3>AI Quiz Engine</h3>
+          <p>Instant MCQs with detailed explanations</p>
+        </div>
+        <div class="lf-card" style="--d:0.4s" onclick="enterApp('chatbot')">
+          <span class="lf-icon">🤖</span>
+          <h3>24/7 AI Tutor</h3>
+          <p>Gemini-powered concept &amp; exam doubt solver</p>
+        </div>
+        <div class="lf-card" style="--d:0.5s" onclick="enterApp('tasks')">
+          <span class="lf-icon">✅</span>
+          <h3>Tasks &amp; Focus</h3>
+          <p>Deadline tracker + 25-min Pomodoro timer</p>
+        </div>
+        <div class="lf-card" style="--d:0.6s" onclick="enterApp('automation')">
+          <span class="lf-icon">⚡</span>
+          <h3>Zapier Sync</h3>
+          <p>Auto-logs study milestones to Google Sheets</p>
+        </div>
+      </div>
+
+      <div class="landing-team">Presented by Onik Bagherwal • Garvit Choudhary • Manav Raj</div>
+    </div>
+  </div>
+
   <div class="app-shell">
     <!-- Sidebar Navigation -->
     <aside class="sidebar">
@@ -43,6 +95,7 @@
       </nav>
 
       <div class="sidebar-footer">
+        <button class="btn btn-sm btn-outline" id="replayIntroBtn" style="width:100%;background:rgba(255,255,255,0.08);color:#e2e8f0;border-color:rgba(255,255,255,0.16);">✨ Welcome Screen</button>
         <div class="ai-status-pill" id="aiStatusPill">
           <span class="dot online"></span>
           <span id="aiModeLabel">Smart AI Engine Active</span>

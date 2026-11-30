@@ -736,6 +736,26 @@ document.getElementById('testWebhookBtn').addEventListener('click', async () => 
       currentQuiz = builtInQuizBank.slice(0, 4);
       renderQuiz();
     }
+    const landing = document.getElementById('landingScreen');
+    if (landing) landing.classList.add('hidden');
     switchTab(urlTab);
   }
 })();
+
+// ── Landing Screen Controls ──
+window.enterApp = function(tabId = 'dashboard') {
+  const landing = document.getElementById('landingScreen');
+  if (landing) landing.classList.add('hidden');
+  switchTab(tabId);
+};
+
+const launchBtn = document.getElementById('launchAppBtn');
+if (launchBtn) launchBtn.addEventListener('click', () => enterApp('dashboard'));
+
+const replayBtn = document.getElementById('replayIntroBtn');
+if (replayBtn) {
+  replayBtn.addEventListener('click', () => {
+    const landing = document.getElementById('landingScreen');
+    if (landing) landing.classList.remove('hidden');
+  });
+}
