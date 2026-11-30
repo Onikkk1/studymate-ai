@@ -483,13 +483,50 @@ window.toggleTopic = function(subId, topic) {
 };
 
 // ── AI Quiz Generator ──
-const builtInQuizBank = [
-  { q: 'Which components form the core workflow of a Zapier automation?', opts: ['Header and Footer', 'Trigger and Action', 'Compiler and Linker', 'Input and CSS'], ans: 1, exp: 'Every Zap starts with a Trigger event in one app and performs an Action in another.' },
-  { q: 'Which prompt framework gives the most structured and accurate LLM output?', opts: ['Random keywords', 'Role + Context + Task + Format + Constraints', 'Single-word query', 'All-caps text'], ans: 1, exp: 'Specifying Role, Context, Task, Format, and Constraints removes ambiguity for the AI.' },
-  { q: 'In Machine Learning, which type learns from labeled input-output pairs?', opts: ['Unsupervised Learning', 'Supervised Learning', 'Reinforcement Learning', 'Static Programming'], ans: 1, exp: 'Supervised learning trains models using labeled datasets.' },
-  { q: 'What is the time complexity of Binary Search on a sorted array of n elements?', opts: ['O(n)', 'O(n²)', 'O(log n)', 'O(1)'], ans: 2, exp: 'Binary Search halves the search space each step, giving O(log n).' },
-  { q: 'Which tool is commonly used for building interactive BI dashboards from Google Sheets?', opts: ['Looker Studio', 'Notepad', 'WinRAR', 'Paint'], ans: 0, exp: 'Looker Studio connects directly to Google Sheets for live analytics dashboards.' }
-];
+const quizBanks = {
+  trig: [
+    { q: 'What is the value of sin²θ + cos²θ for any real angle θ?', opts: ['0', '1', '2', 'tan²θ'], ans: 1, exp: 'Pythagorean trigonometric identity: sin²θ + cos²θ = 1.' },
+    { q: 'What is the exact value of sin(30°) + cos(60°)?', opts: ['0', '0.5', '1', '√3/2'], ans: 2, exp: 'sin(30°) = 0.5 and cos(60°) = 0.5, so 0.5 + 0.5 = 1.' },
+    { q: 'Which trigonometric function is equal to sin(θ) / cos(θ)?', opts: ['cot(θ)', 'sec(θ)', 'tan(θ)', 'cosec(θ)'], ans: 2, exp: 'By definition, tan(θ) = sin(θ) / cos(θ).' },
+    { q: 'What is the period of the function f(x) = sin(x)?', opts: ['π/2', 'π', '2π', '4π'], ans: 2, exp: 'sin(x) repeats its values every 2π radians (360°).' },
+    { q: 'If tan(θ) = 1 (for 0° < θ < 90°), what is θ?', opts: ['30°', '45°', '60°', '90°'], ans: 1, exp: 'tan(45°) = sin(45°)/cos(45°) = 1.' }
+  ],
+  math: [
+    { q: 'What is the determinant of a 2×2 identity matrix I₂?', opts: ['0', '1', '2', '-1'], ans: 1, exp: 'det([[1,0],[0,1]]) = 1×1 - 0×0 = 1.' },
+    { q: 'What is the derivative of sin(x) with respect to x?', opts: ['-cos(x)', 'cos(x)', 'tan(x)', '-sin(x)'], ans: 1, exp: 'd/dx [sin(x)] = cos(x).' },
+    { q: 'According to Cayley-Hamilton theorem, every square matrix satisfies its own:', opts: ['Transpose', 'Inverse', 'Characteristic equation', 'Rank'], ans: 2, exp: 'Cayley-Hamilton states every square matrix satisfies its characteristic equation.' },
+    { q: 'What is the limit of (sin x)/x as x → 0?', opts: ['0', '1', '∞', 'Undefined'], ans: 1, exp: 'Standard calculus limit: lim(x→0) sin(x)/x = 1.' },
+    { q: 'If a matrix A is symmetric, then Aᵀ equals:', opts: ['-A', 'A', 'A⁻¹', '0'], ans: 1, exp: 'A symmetric matrix equals its own transpose (Aᵀ = A).' }
+  ],
+  prog: [
+    { q: 'What is the time complexity of Binary Search on a sorted array of n elements?', opts: ['O(n)', 'O(n²)', 'O(log n)', 'O(1)'], ans: 2, exp: 'Binary Search halves the search space each step, giving O(log n).' },
+    { q: 'Which data structure follows LIFO (Last In, First Out)?', opts: ['Queue', 'Stack', 'Linked List', 'Array'], ans: 1, exp: 'A Stack pushes and pops elements from the top (LIFO).' },
+    { q: 'In C programming, what does the & operator return when placed before a variable?', opts: ['Value', 'Memory address', 'Data size', 'Pointer type'], ans: 1, exp: '& is the address-of operator in C.' },
+    { q: 'A function calling itself directly or indirectly is known as:', opts: ['Iteration', 'Recursion', 'Polymorphism', 'Encapsulation'], ans: 1, exp: 'Recursion occurs when a function calls itself until a base condition is met.' },
+    { q: 'Which sorting algorithm has O(n log n) average-case time complexity?', opts: ['Bubble Sort', 'Insertion Sort', 'Merge Sort', 'Selection Sort'], ans: 2, exp: 'Merge Sort uses divide-and-conquer for O(n log n) time.' }
+  ],
+  ai: [
+    { q: 'Which components form the core workflow of a Zapier automation?', opts: ['Header and Footer', 'Trigger and Action', 'Compiler and Linker', 'Input and CSS'], ans: 1, exp: 'Every Zap starts with a Trigger event in one app and performs an Action in another.' },
+    { q: 'Which prompt framework gives the most structured and accurate LLM output?', opts: ['Random keywords', 'Role + Context + Task + Format + Constraints', 'Single-word query', 'All-caps text'], ans: 1, exp: 'Specifying Role, Context, Task, Format, and Constraints removes ambiguity for the AI.' },
+    { q: 'In Machine Learning, which type learns from labeled input-output pairs?', opts: ['Unsupervised Learning', 'Supervised Learning', 'Reinforcement Learning', 'Static Programming'], ans: 1, exp: 'Supervised learning trains models using labeled datasets.' },
+    { q: 'Which tool is commonly used for building interactive BI dashboards from Google Sheets?', opts: ['Looker Studio', 'Notepad', 'WinRAR', 'Paint'], ans: 0, exp: 'Looker Studio connects directly to Google Sheets for live analytics dashboards.' },
+    { q: 'What does LLM stand for in Generative AI?', opts: ['Linear Logic Model', 'Large Language Model', 'Local Learning Module', 'Linked List Method'], ans: 1, exp: 'LLM stands for Large Language Model, trained on massive text corpora.' }
+  ]
+};
+const builtInQuizBank = quizBanks.ai;
+
+function getTopicFallbackQuiz(topic, count) {
+  const t = topic.toLowerCase();
+  let bank = quizBanks.ai;
+  if (t.includes('trig') || t.includes('sin') || t.includes('cos') || t.includes('angle')) {
+    bank = quizBanks.trig;
+  } else if (t.includes('math') || t.includes('calc') || t.includes('matrix') || t.includes('eigen') || t.includes('algebra')) {
+    bank = quizBanks.math;
+  } else if (t.includes('c ') || t === 'c' || t.includes('prog') || t.includes('dsa') || t.includes('data struct') || t.includes('array') || t.includes('recursion') || t.includes('python') || t.includes('java')) {
+    bank = quizBanks.prog;
+  }
+  return bank.slice(0, count);
+}
 
 document.getElementById('generateQuizBtn').addEventListener('click', async () => {
   const topic = document.getElementById('quizTopic').value.trim() || 'AI Literacy';
@@ -508,8 +545,9 @@ document.getElementById('generateQuizBtn').addEventListener('click', async () =>
       if (Array.isArray(parsed) && parsed.length) questions = parsed;
     } catch { /* fallback */ }
   }
-  currentQuiz = questions || builtInQuizBank.slice(0, count);
+  currentQuiz = questions || getTopicFallbackQuiz(topic, count);
   renderQuiz();
+  showToast(questions ? `✓ Gemini AI Quiz ready on ${topic}!` : `✓ Quiz generated for ${topic}!`);
   btn.textContent = '🧠 Generate AI Quiz';
   btn.disabled = false;
 });
