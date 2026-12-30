@@ -172,13 +172,24 @@ document.getElementById('timerResetBtn').addEventListener('click', () => {
   updateTimerDisplay();
 });
 
+// ── Fast Fetch With Strict Timeout (prevents UI hangs during live demo) ──
+async function fetchWithTimeout(url, options = {}, ms = 4000) {
+  const ctrl = new AbortController();
+  const id = setTimeout(() => ctrl.abort(), ms);
+  try {
+    return await fetch(url, { ...options, signal: ctrl.signal });
+  } finally {
+    clearTimeout(id);
+  }
+}
+
 // ── Gemini API Helper (Auto-discovers available model + Smart Fallback) ──
 let cachedGeminiModel = null;
 
 async function resolveGeminiModel() {
   if (cachedGeminiModel) return cachedGeminiModel;
   try {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(state.geminiApiKey)}`);
+    const res = await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(state.geminiApiKey)}`, {}, 3500);
     if (!res.ok) return null;
     const data = await res.json();
     const valid = (data.models || []).filter(m =>
@@ -202,15 +213,15 @@ async function callGemini(prompt) {
   const discovered = await resolveGeminiModel();
   const models = discovered
     ? [discovered]
-    : ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.0-flash-lite'];
+    : ['gemini-2.5-flash', 'gemini-2.0-flash'];
   for (const model of models) {
     try {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(state.geminiApiKey)}`;
-      const res = await fetch(url, {
+      const res = await fetchWithTimeout(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-      });
+      }, 4500);
       if (!res.ok) continue;
       const data = await res.json();
       const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
@@ -220,11 +231,11 @@ async function callGemini(prompt) {
   return null;
 }
 
-// Free no-key Live AI fallback (works for ANY question when Gemini key is absent/unavailable)
+// Free no-key Live AI fallback (strict 4s timeout)
 async function callFreeLiveAI(prompt) {
   try {
     const url = `https://text.pollinations.ai/${encodeURIComponent(prompt)}?model=openai`;
-    const res = await fetch(url);
+    const res = await fetchWithTimeout(url, {}, 4000);
     if (!res.ok) return null;
     const txt = (await res.text()).trim();
     return txt && txt.length > 5 ? txt : null;
@@ -612,6 +623,21 @@ document.getElementById('generateQuizBtn').addEventListener('click', async () =>
   const diff = document.getElementById('quizDifficulty').value;
   const count = Number(document.getElementById('quizCount').value) || 5;
   const btn = document.getElementById('generateQuizBtn');
+  const lower = topic.toLowerCase();
+  const hasKnownBank =
+    lower.includes('trig') || lower.includes('math') || lower.includes('calc') ||
+    lower.includes('matrix') || lower.includes('prog') || lower.includes('dsa') ||
+    lower.includes('c ') || lower === 'c' || lower.includes('ai') ||
+    lower.includes('prompt') || lower.includes('zapier');
+
+  // Instant load if no Gemini key & known topic (zero awkward delay during demo!)
+  if (!state.geminiApiKey && hasKnownBank) {
+    currentQuiz = getTopicFallbackQuiz(topic, count);
+    renderQuiz();
+    showToast(`✓ Quiz generated for ${topic}!`);
+    return;
+  }
+
   btn.textContent = '⏳ Generating Quiz...';
   btn.disabled = true;
 
@@ -629,7 +655,7 @@ document.getElementById('generateQuizBtn').addEventListener('click', async () =>
   }
   currentQuiz = questions || getTopicFallbackQuiz(topic, count);
   renderQuiz();
-  showToast(questions ? `✓ Gemini AI Quiz ready on ${topic}!` : `✓ Quiz generated for ${topic}!`);
+  showToast(questions ? `✓ AI Quiz ready on ${topic}!` : `✓ Quiz generated for ${topic}!`);
   btn.textContent = '🧠 Generate AI Quiz';
   btn.disabled = false;
 });
