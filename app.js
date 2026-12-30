@@ -1,7 +1,21 @@
 // StudyMate AI – Complete Functional Study Planner Engine
-const STORAGE_KEY = 'studymate_ai_state_v1';
+const STORAGE_KEY = 'studymate_ai_state_v2';
 
 const defaultState = {
+  subjects: [],
+  tasks: [],
+  timetable: [],
+  quizHistory: [],
+  weeklyHours: [0, 0, 0, 0, 0, 0, 0],
+  chatHistory: [
+    { sender: 'bot', text: 'Hi there! I am StudyMate AI Tutor. Ask me any concept, study strategy, or syllabus doubt — or generate a personalised timetable anytime.' }
+  ],
+  syncLogs: [],
+  geminiApiKey: '',
+  zapierWebhookUrl: ''
+};
+
+const demoSampleState = {
   subjects: [
     {
       id: 'sub-1',
@@ -43,11 +57,9 @@ const defaultState = {
     { sender: 'bot', text: 'Hi there! I am StudyMate AI Tutor. Ask me any concept, study strategy, or syllabus doubt — or generate a personalised timetable anytime.' }
   ],
   syncLogs: [
-    { time: '2026-11-27 21:40', action: 'Study Timetable Generated & Saved', status: 'Synced locally' },
-    { time: '2026-11-27 21:55', action: 'Quiz Result Logged (5/5)', status: 'Ready for Zapier' }
-  ],
-  geminiApiKey: '',
-  zapierWebhookUrl: ''
+    { time: 'Sample Log', action: 'Study Timetable Generated & Saved', status: 'Synced locally' },
+    { time: 'Sample Log', action: 'Quiz Result Logged (5/5)', status: 'Ready for Zapier' }
+  ]
 };
 
 let state = loadState();
@@ -772,18 +784,21 @@ function renderDashboard() {
   document.getElementById('statHours').textContent = `${hrs.toFixed(1)} hrs`;
 
   // Subject bars
-  document.getElementById('dashboardSubjectBars').innerHTML = state.subjects.map(s => {
-    const spct = s.topics.length ? Math.round((s.completedTopics.length / s.topics.length) * 100) : 0;
-    return `
-      <div class="bar-row">
-        <div class="bar-meta"><span>${s.name}</span><span>${spct}%</span></div>
-        <div class="bar-track"><div class="bar-fill" style="width:${spct}%"></div></div>
-      </div>
-    `;
-  }).join('');
+  const barsEl = document.getElementById('dashboardSubjectBars');
+  barsEl.innerHTML = state.subjects.length
+    ? state.subjects.map(s => {
+        const spct = s.topics.length ? Math.round((s.completedTopics.length / s.topics.length) * 100) : 0;
+        return `
+          <div class="bar-row">
+            <div class="bar-meta"><span>${s.name}</span><span>${spct}%</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${spct}%"></div></div>
+          </div>
+        `;
+      }).join('')
+    : '<p class="muted">No subjects added yet. Go to <strong>AI Timetable Generator</strong> to add your syllabus, or click <strong>✨ Load Demo Data</strong> above.</p>';
 
   // Today plan preview
-  if (!state.timetable.length) state.timetable = buildSmartTimetable(4, '17:00');
+  if (!state.timetable.length && state.subjects.length) state.timetable = buildSmartTimetable(4, '17:00');
   const today = state.timetable[0];
   document.getElementById('dashboardTodayPlan').innerHTML = today
     ? today.slots.map(s => `
@@ -791,7 +806,7 @@ function renderDashboard() {
           <div><strong>${s.subject}</strong> — ${s.topic} <span class="muted">(${s.focus})</span></div>
           <span class="badge">${s.time}</span>
         </div>`).join('')
-    : '<p class="muted">Add subjects to generate today’s plan.</p>';
+    : '<p class="muted">Add subjects in AI Timetable Generator to see today’s AI-recommended study slots.</p>';
 
   drawWeeklyChart();
 }
@@ -898,5 +913,45 @@ if (replayBtn) {
   replayBtn.addEventListener('click', () => {
     const landing = document.getElementById('landingScreen');
     if (landing) landing.classList.remove('hidden');
+  });
+}
+
+// ── Demo Data & Reset Controls ──
+function refreshAllViews() {
+  renderSubjects();
+  renderTimetable();
+  renderTasks();
+  renderProgress();
+  renderQuizHistory();
+  renderChat();
+  renderSyncLogs();
+  renderDashboard();
+}
+
+const loadDemoBtn = document.getElementById('loadDemoBtn');
+if (loadDemoBtn) {
+  loadDemoBtn.addEventListener('click', () => {
+    state = {
+      ...structuredClone(demoSampleState),
+      geminiApiKey: state.geminiApiKey,
+      zapierWebhookUrl: state.zapierWebhookUrl
+    };
+    saveState();
+    refreshAllViews();
+    showToast('✓ Sample B.Tech demo data loaded!');
+  });
+}
+
+const resetDataBtn = document.getElementById('resetDataBtn');
+if (resetDataBtn) {
+  resetDataBtn.addEventListener('click', () => {
+    state = {
+      ...structuredClone(defaultState),
+      geminiApiKey: state.geminiApiKey,
+      zapierWebhookUrl: state.zapierWebhookUrl
+    };
+    saveState();
+    refreshAllViews();
+    showToast('✓ Workspace reset to 0% fresh start!');
   });
 }
